@@ -1,4 +1,4 @@
-import RFC_6068
+import IETF_RFC_6068
 import Testing
 
 @Suite

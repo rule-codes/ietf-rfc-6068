@@ -3,7 +3,7 @@
     import Binary
     import Byte
     import RFC_5322
-    import RFC_6068
+    import IETF_RFC_6068
     import Testing
 
     enum `Serialization Equivalence Tests` {}

@@ -1,4 +1,4 @@
-public import RFC_6068
+public import IETF_RFC_6068
 
 extension IETF.RFC.`6068`.Mailto.Header: Encodable, Decodable {
 

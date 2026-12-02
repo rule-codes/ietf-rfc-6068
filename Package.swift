@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 6068",
-            targets: ["RFC 6068"]
+            name: "IETF RFC 6068",
+            targets: ["IETF RFC 6068"]
         ),
         .library(
-            name: "RFC 6068 Foundation Integration",
-            targets: ["RFC 6068 Foundation Integration"]
+            name: "IETF RFC 6068 Foundation Integration",
+            targets: ["IETF RFC 6068 Foundation Integration"]
         ),
     ],
     traits: [
@@ -61,7 +61,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 6068",
+            name: "IETF RFC 6068",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
@@ -76,25 +76,25 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 6068 Foundation Integration",
+            name: "IETF RFC 6068 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 6068"),
+                .target(name: "IETF RFC 6068"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "RFC 5322 Foundation Integration", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(
-            name: "RFC 6068 Foundation Integration Tests",
+            name: "IETF RFC 6068 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 6068"),
-                .target(name: "RFC 6068 Foundation Integration"),
+                .target(name: "IETF RFC 6068"),
+                .target(name: "IETF RFC 6068 Foundation Integration"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(
-            name: "RFC 6068 Tests",
+            name: "IETF RFC 6068 Tests",
             dependencies: [
-                .target(name: "RFC 6068"),
+                .target(name: "IETF RFC 6068"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "ASCII", package: "ascii", condition: .when(traits: ["Coder"])),
