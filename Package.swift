@@ -64,8 +64,8 @@ let package = Package(
             name: "IETF RFC 6068",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Coder", package: "coder"),
@@ -79,8 +79,8 @@ let package = Package(
             name: "IETF RFC 6068 Foundation Integration",
             dependencies: [
                 .target(name: "IETF RFC 6068"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "RFC 5322 Foundation Integration", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322 Foundation Integration", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(
@@ -88,15 +88,15 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 6068"),
                 .target(name: "IETF RFC 6068 Foundation Integration"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(
             name: "IETF RFC 6068 Tests",
             dependencies: [
                 .target(name: "IETF RFC 6068"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Coder", package: "coder"),

@@ -3,7 +3,7 @@
     import Coder
     import Cursor
     import Parser
-    import RFC_5322
+    import IETF_RFC_5322
     import IETF_RFC_6068
     import Testing
 

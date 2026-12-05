@@ -3,7 +3,7 @@
     public import Coder
     public import Cursor
     import Parser
-    import RFC_5322
+    import IETF_RFC_5322
     import Serializer
 
     extension IETF.RFC.`6068`.Mailto {

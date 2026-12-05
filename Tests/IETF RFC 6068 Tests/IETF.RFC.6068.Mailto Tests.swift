@@ -1,6 +1,6 @@
 import IETF_RFC_6068
-import RFC_3986
-import RFC_5322
+import IETF_RFC_3986
+import IETF_RFC_5322
 import Testing
 
 @Suite
