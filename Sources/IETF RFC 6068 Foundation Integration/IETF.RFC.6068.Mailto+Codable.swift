@@ -1,6 +1,6 @@
-public import IETF_RFC_6068
 import IETF_RFC_5322
 import IETF_RFC_5322_Foundation_Integration
+public import IETF_RFC_6068
 
 extension IETF.RFC.`6068`.Mailto: Encodable, Decodable {
 
