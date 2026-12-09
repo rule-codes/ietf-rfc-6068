@@ -1,6 +1,6 @@
 # ietf-rfc-6068
 
-Use this package when you need to build, read or write a `mailto:` URI. Start from `IETF.RFC.`6068`.Mailto`, which holds the recipients from the URI path and the header fields after `?` as `IETF.RFC.`6068`.Mailto.Header` values. If you only need an email address and no URI, use `IETF.RFC.`5322`.Mailbox` from swift-rfc-5322. For `Codable`, add the `RFC 6068 Foundation Integration` product.
+Use this package when you need to build, read or write a `mailto:` URI. Start from `IETF.RFC.`6068`.Mailto`, which holds the recipients from the URI path and the header fields after `?` as `IETF.RFC.`6068`.Mailto.Header` values. If you only need an email address and no URI, use `IETF.RFC.`5322`.Mailbox` from ietf-rfc-5322. For `Codable`, add the `RFC 6068 Foundation Integration` product.
 
 ## Laws
 
