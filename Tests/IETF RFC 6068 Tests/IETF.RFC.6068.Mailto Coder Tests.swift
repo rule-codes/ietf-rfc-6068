@@ -13,7 +13,7 @@
 
             @Test
             func `parses a single recipient`() throws {
-                var input: ArraySlice<Byte> = "mailto:chris@example.com"
+                var input = [Byte](utf8: "mailto:chris@example.com")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.map(\.address) == ["chris@example.com"])
                 #expect(mailto.headers.isEmpty)
@@ -22,7 +22,7 @@
 
             @Test
             func `parses a subject header`() throws {
-                var input: ArraySlice<Byte> = "mailto:infobot@example.com?subject=current-issue"
+                var input = [Byte](utf8: "mailto:infobot@example.com?subject=current-issue")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.map(\.address) == ["infobot@example.com"])
                 #expect(mailto.subject == "current-issue")
@@ -30,14 +30,14 @@
 
             @Test
             func `decodes a percent-encoded body`() throws {
-                var input: ArraySlice<Byte> = "mailto:infobot@example.com?body=send%20current-issue"
+                var input = [Byte](utf8: "mailto:infobot@example.com?body=send%20current-issue")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.body == "send current-issue")
             }
 
             @Test
             func `parses several headers separated by ampersands`() throws {
-                var input: ArraySlice<Byte> = "mailto:user@example.com?subject=Test&body=Hello"
+                var input = [Byte](utf8: "mailto:user@example.com?subject=Test&body=Hello")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.subject == "Test")
                 #expect(mailto.body == "Hello")
@@ -45,14 +45,14 @@
 
             @Test
             func `parses comma-separated recipients`() throws {
-                var input: ArraySlice<Byte> = "mailto:user1@example.com,user2@example.com"
+                var input = [Byte](utf8: "mailto:user1@example.com,user2@example.com")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.map(\.address) == ["user1@example.com", "user2@example.com"])
             }
 
             @Test
             func `parses headers without any path recipient`() throws {
-                var input: ArraySlice<Byte> = "mailto:?to=user@example.com&subject=Test"
+                var input = [Byte](utf8: "mailto:?to=user@example.com&subject=Test")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.isEmpty)
                 #expect(mailto.allTo.map(\.address) == ["user@example.com"])
@@ -61,36 +61,36 @@
 
             @Test
             func `a percent-encoded comma inside a quoted local part stays one recipient`() throws {
-                var input: ArraySlice<Byte> = "mailto:%22ab%2Ccd%22@example.com"
+                var input = [Byte](utf8: "mailto:%22ab%2Ccd%22@example.com")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.map(\.address) == ["\"ab,cd\"@example.com"])
             }
 
             @Test
             func `a literal comma still separates recipients beside an encoded one`() throws {
-                var input: ArraySlice<Byte> = "mailto:a@example.com,%22x%2Cy%22@example.org"
+                var input = [Byte](utf8: "mailto:a@example.com,%22x%2Cy%22@example.org")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.map(\.address) == ["a@example.com", "\"x,y\"@example.org"])
             }
 
             @Test
             func `the scheme reads case-insensitively`() throws {
-                var input: ArraySlice<Byte> = "MAILTO:chris@example.com"
+                var input = [Byte](utf8: "MAILTO:chris@example.com")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.to.map(\.address) == ["chris@example.com"])
             }
 
             @Test
             func `stops at whitespace and at a fragment`() throws {
-                var input: ArraySlice<Byte> = "mailto:chris@example.com?subject=Hi#top rest"
+                var input = [Byte](utf8: "mailto:chris@example.com?subject=Hi#top rest")[...]
                 let mailto = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 #expect(mailto.subject == "Hi")
-                #expect(input == "#top rest")
+                #expect(input == [Byte](utf8: "#top rest")[...])
             }
 
             @Test
             func `rejects empty input`() {
-                var input: ArraySlice<Byte> = ""
+                var input = [Byte](utf8: "")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Error.empty) {
                     try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 }
@@ -98,29 +98,29 @@
 
             @Test
             func `rejects a missing scheme and restores the cursor`() {
-                var input: ArraySlice<Byte> = "user@example.com"
+                var input = [Byte](utf8: "user@example.com")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Error.missingScheme("user@example.com")) {
                     try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 }
-                #expect(input == "user@example.com")
+                #expect(input == [Byte](utf8: "user@example.com")[...])
             }
 
             @Test
             func `rejects a recipient that is not a mailbox and restores the cursor`() {
-                var input: ArraySlice<Byte> = "mailto:not-a-mailbox"
+                var input = [Byte](utf8: "mailto:not-a-mailbox")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Error.invalidEmailAddress("not-a-mailbox")) {
                     try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 }
-                #expect(input == "mailto:not-a-mailbox")
+                #expect(input == [Byte](utf8: "mailto:not-a-mailbox")[...])
             }
 
             @Test
             func `rejects a header without an equals sign`() {
-                var input: ArraySlice<Byte> = "mailto:chris@example.com?subject"
+                var input = [Byte](utf8: "mailto:chris@example.com?subject")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Error.self) {
                     try IETF.RFC.`6068`.Mailto.coder.parse(&input)
                 }
-                #expect(input == "mailto:chris@example.com?subject")
+                #expect(input == [Byte](utf8: "mailto:chris@example.com?subject")[...])
             }
 
             @Test
@@ -131,7 +131,7 @@
                 )
                 var bytes132: [Byte] = []
                 try IETF.RFC.`6068`.Mailto.coder.serialize(mailto, into: &bytes132)
-                #expect(bytes132 == "mailto:user@example.com?subject=Hello%20World&body=Message%20content")
+                #expect(bytes132 == [Byte](utf8: "mailto:user@example.com?subject=Hello%20World&body=Message%20content"))
             }
 
             @Test
@@ -139,7 +139,7 @@
                 let mailto = IETF.RFC.`6068`.Mailto(to: [try IETF.RFC.`5322`.Mailbox("Jane Doe <jane@example.com>")])
                 var bytes138: [Byte] = []
                 try IETF.RFC.`6068`.Mailto.coder.serialize(mailto, into: &bytes138)
-                #expect(bytes138 == "mailto:jane@example.com")
+                #expect(bytes138 == [Byte](utf8: "mailto:jane@example.com"))
             }
 
             @Test
@@ -149,7 +149,7 @@
                 )
                 var bytes146: [Byte] = []
                 try IETF.RFC.`6068`.Mailto.coder.serialize(mailto, into: &bytes146)
-                #expect(bytes146 == "mailto:a@example.com,b@example.com")
+                #expect(bytes146 == [Byte](utf8: "mailto:a@example.com,b@example.com"))
             }
 
             @Test

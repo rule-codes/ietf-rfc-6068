@@ -12,7 +12,7 @@
 
             @Test
             func `parses a name and a percent-decoded value`() throws {
-                var input: ArraySlice<Byte> = "subject=Hello%20World"
+                var input = [Byte](utf8: "subject=Hello%20World")[...]
                 let header = try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 #expect(header.name == "subject")
                 #expect(header.value == "Hello World")
@@ -21,15 +21,15 @@
 
             @Test
             func `stops at the ampersand`() throws {
-                var input: ArraySlice<Byte> = "subject=Test&body=Hello"
+                var input = [Byte](utf8: "subject=Test&body=Hello")[...]
                 let header = try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 #expect(header == (try .subject("Test")))
-                #expect(input == "&body=Hello")
+                #expect(input == [Byte](utf8: "&body=Hello")[...])
             }
 
             @Test
             func `a value may be empty`() throws {
-                var input: ArraySlice<Byte> = "body="
+                var input = [Byte](utf8: "body=")[...]
                 let header = try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 #expect(header.name == "body")
                 #expect(header.value.isEmpty)
@@ -37,7 +37,7 @@
 
             @Test
             func `a percent-encoded name is decoded`() throws {
-                var input: ArraySlice<Byte> = "in%2Dreply%2Dto=%3Cid@example.com%3E"
+                var input = [Byte](utf8: "in%2Dreply%2Dto=%3Cid@example.com%3E")[...]
                 let header = try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 #expect(header.name == "in-reply-to")
                 #expect(header.value == "<id@example.com>")
@@ -45,7 +45,7 @@
 
             @Test
             func `rejects empty input`() {
-                var input: ArraySlice<Byte> = ""
+                var input = [Byte](utf8: "")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Header.Error.empty) {
                     try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 }
@@ -53,20 +53,20 @@
 
             @Test
             func `rejects a field without an equals sign and restores the cursor`() {
-                var input: ArraySlice<Byte> = "subject"
+                var input = [Byte](utf8: "subject")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Header.Error.missingEquals("subject")) {
                     try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 }
-                #expect(input == "subject")
+                #expect(input == [Byte](utf8: "subject")[...])
             }
 
             @Test
             func `rejects an empty name and restores the cursor`() {
-                var input: ArraySlice<Byte> = "=value"
+                var input = [Byte](utf8: "=value")[...]
                 #expect(throws: IETF.RFC.`6068`.Mailto.Header.Error.emptyName("=value")) {
                     try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
                 }
-                #expect(input == "=value")
+                #expect(input == [Byte](utf8: "=value")[...])
             }
 
             @Test
@@ -74,7 +74,7 @@
                 let header = try IETF.RFC.`6068`.Mailto.Header(name: "a name", value: "Hello World & more")
                 var bytes75: [Byte] = []
                 try IETF.RFC.`6068`.Mailto.Header.coder.serialize(header, into: &bytes75)
-                #expect(bytes75 == "a%20name=Hello%20World%20%26%20more")
+                #expect(bytes75 == [Byte](utf8: "a%20name=Hello%20World%20%26%20more"))
             }
 
             @Test
