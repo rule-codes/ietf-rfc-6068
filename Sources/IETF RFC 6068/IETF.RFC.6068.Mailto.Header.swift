@@ -58,11 +58,18 @@ extension IETF.RFC.`6068`.Mailto.Header {
 extension IETF.RFC.`6068`.Mailto.Header: Hashable {
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(name.lowercased())
+        for byte in name.utf8 { hasher.combine(Self.lowered(byte)) }
+        hasher.combine(name.utf8.count)
         hasher.combine(value)
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.name.lowercased() == rhs.name.lowercased() && lhs.value == rhs.value
+        lhs.name.utf8.elementsEqual(rhs.name.utf8) { Self.lowered($0) == Self.lowered($1) } && lhs.value == rhs.value
+    }
+}
+
+extension IETF.RFC.`6068`.Mailto.Header {
+    static func lowered(_ byte: UInt8) -> UInt8 {
+        byte >= 0x41 && byte <= 0x5A ? byte | 0x20 : byte
     }
 }
