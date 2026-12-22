@@ -63,53 +63,61 @@
             String(decoding: IETF.RFC.`3986`.percentDecode(bytes.lazy.map(\.bitPattern)), as: UTF8.self)
         }
 
-        static func encode<Buffer: RangeReplaceableCollection<Byte>>(
+        static func encode<Buffer: RangeReplaceableCollection>(
             _ string: String,
             allowing allowed: IETF.RFC.`3986`.ByteSet,
-            into buffer: inout Buffer
+            into buffer: inout Buffer,
+            as element: (Byte) -> Buffer.Element
         ) {
-            buffer.append(
-                contentsOf: IETF.RFC.`3986`.percentEncode(Array(string.utf8), allowing: allowed)
-                    .lazy.map(Byte.init(bitPattern:))
-            )
+            for byte in IETF.RFC.`3986`.percentEncode(Array(string.utf8), allowing: allowed) {
+                buffer.append(element(Byte(bitPattern: byte)))
+            }
         }
 
-        static func append<Buffer: RangeReplaceableCollection<Byte>>(_ string: String, into buffer: inout Buffer) {
-            buffer.append(contentsOf: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        static func append<Buffer: RangeReplaceableCollection>(
+            _ string: String,
+            into buffer: inout Buffer,
+            as element: (Byte) -> Buffer.Element
+        ) {
+            for byte in string.utf8 {
+                buffer.append(element(Byte(bitPattern: byte)))
+            }
         }
     }
 
     extension Scan {
-        static func serialize<Buffer: RangeReplaceableCollection<Byte>>(
+        static func serialize<Buffer: RangeReplaceableCollection>(
             _ header: IETF.RFC.`6068`.Mailto.Header,
-            into buffer: inout Buffer
+            into buffer: inout Buffer,
+            as element: (Byte) -> Buffer.Element
         ) {
-            Self.encode(header.name, allowing: IETF.RFC.`6068`.ByteSet.qchar, into: &buffer)
-            buffer.append(Byte(bitPattern: 0x3D))
-            Self.encode(header.value, allowing: IETF.RFC.`6068`.ByteSet.qchar, into: &buffer)
+            Self.encode(header.name, allowing: IETF.RFC.`6068`.ByteSet.qchar, into: &buffer, as: element)
+            buffer.append(element(Byte(bitPattern: 0x3D)))
+            Self.encode(header.value, allowing: IETF.RFC.`6068`.ByteSet.qchar, into: &buffer, as: element)
         }
 
-        static func serialize<Buffer: RangeReplaceableCollection<Byte>>(
+        static func serialize<Buffer: RangeReplaceableCollection>(
             _ mailto: IETF.RFC.`6068`.Mailto,
-            into buffer: inout Buffer
+            into buffer: inout Buffer,
+            as element: (Byte) -> Buffer.Element
         ) {
-            Self.append("mailto:", into: &buffer)
+            Self.append("mailto:", into: &buffer, as: element)
 
             for (index, mailbox) in mailto.to.enumerated() {
                 if index > 0 {
-                    buffer.append(Byte(bitPattern: 0x2C))
+                    buffer.append(element(Byte(bitPattern: 0x2C)))
                 }
-                Self.encode(mailbox.address, allowing: IETF.RFC.`6068`.ByteSet.addrSpec, into: &buffer)
+                Self.encode(mailbox.address, allowing: IETF.RFC.`6068`.ByteSet.addrSpec, into: &buffer, as: element)
             }
 
             guard !mailto.headers.isEmpty else { return }
-            buffer.append(Byte(bitPattern: 0x3F))
+            buffer.append(element(Byte(bitPattern: 0x3F)))
 
             for (index, header) in mailto.headers.enumerated() {
                 if index > 0 {
-                    buffer.append(Byte(bitPattern: 0x26))
+                    buffer.append(element(Byte(bitPattern: 0x26)))
                 }
-                Self.serialize(header, into: &buffer)
+                Self.serialize(header, into: &buffer, as: element)
             }
         }
     }

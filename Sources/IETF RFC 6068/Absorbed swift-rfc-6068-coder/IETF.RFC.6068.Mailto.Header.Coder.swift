@@ -51,7 +51,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.serialize(output, into: &buffer)
+            Scan.serialize(output, into: &buffer) { $0 }
         }
     }
 #endif

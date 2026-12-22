@@ -25,23 +25,24 @@
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            var bytes: [Byte] = []
-            Self.serialize(value, into: &bytes)
-            buffer.append(contentsOf: bytes.lazy.map { ASCII.Code(unchecked: $0) })
+            Scan.serialize(value, into: &buffer) { ASCII.Code(unchecked: $0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            Scan.serialize(value, into: &buffer)
+            Scan.serialize(value, into: &buffer) { $0 }
         }
     }
 
     extension IETF.RFC.`6068`.Mailto.Header: CustomStringConvertible {
 
         public var description: String {
-            String(ascii: self)
+            var bytes: [UInt8] = []
+            bytes.reserveCapacity(64)
+            Scan.serialize(self, into: &bytes) { $0.bitPattern }
+            return String(decoding: bytes, as: UTF8.self)
         }
     }
 #endif
