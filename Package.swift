@@ -102,7 +102,6 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Parser", package: "parser"),
-                .product(name: "Serializer", package: "serializer"),
                 .product(name: "Binary", package: "binary"),
             ]
         ),
