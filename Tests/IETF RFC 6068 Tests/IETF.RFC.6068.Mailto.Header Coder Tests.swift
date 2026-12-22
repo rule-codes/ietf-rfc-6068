@@ -88,4 +88,17 @@
             }
         }
     }
+
+    extension `IETF.RFC.6068.Mailto.Header Tests`.Coder {
+
+        @Test
+        func `a whole header is read from its bytes and nothing may follow`() throws {
+            let header = try IETF.RFC.`6068`.Mailto.Header(ascii: [Byte](utf8: "subject=Test"))
+
+            #expect(header == (try .subject("Test")))
+            #expect(throws: IETF.RFC.`6068`.Mailto.Header.Error.trailingInput("&body=Hello")) {
+                _ = try IETF.RFC.`6068`.Mailto.Header(ascii: [Byte](utf8: "subject=Test&body=Hello"))
+            }
+        }
+    }
 #endif

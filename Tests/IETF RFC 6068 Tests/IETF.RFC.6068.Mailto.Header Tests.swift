@@ -44,3 +44,20 @@ struct `IETF.RFC.6068.Mailto.Header Tests` {
         #expect(hello != shouted)
     }
 }
+
+extension `IETF.RFC.6068.Mailto.Header Tests` {
+
+    @Test
+    func `headers and mailtos that differ only in the case of a name are one member of a set`() throws {
+        let lower = try IETF.RFC.`6068`.Mailto.Header(name: "subject", value: "Hello")
+        let upper = try IETF.RFC.`6068`.Mailto.Header(name: "Subject", value: "Hello")
+        let headers: Set = [lower, upper]
+        let mailtos: Set = [
+            IETF.RFC.`6068`.Mailto(headers: [lower]),
+            IETF.RFC.`6068`.Mailto(headers: [upper]),
+        ]
+
+        #expect(headers.count == 1)
+        #expect(mailtos.count == 1)
+    }
+}

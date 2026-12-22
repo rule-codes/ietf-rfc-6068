@@ -1,6 +1,6 @@
 extension IETF.RFC.`6068`.Mailto.Header {
 
-    public enum Error: Swift::Error, Sendable, Equatable, CustomStringConvertible {
+    public enum Error: Swift::Error, Equatable, CustomStringConvertible {
         case empty
         case missingEquals(_ value: String)
         case emptyName(_ value: String)
@@ -29,3 +29,5 @@ extension IETF.RFC.`6068`.Mailto.Header.Error {
         }
     }
 }
+
+extension IETF.RFC.`6068`.Mailto.Header.Error: Swift.Hashable {}
