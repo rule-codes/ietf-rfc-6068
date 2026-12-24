@@ -2,6 +2,7 @@
     public import Byte
     public import Coder
     public import Cursor
+    import IETF_RFC_1123
     import Parser
     import Serializer
 
@@ -20,7 +21,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
-            let bytes = Scan.run(&input) { byte in
+            let bytes = IETF.RFC.`1123`.Scan.run(&input) { byte in
                 byte.bitPattern != 0x26 && !Scan.isTerminator(byte)
             }
 

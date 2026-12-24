@@ -3,6 +3,7 @@
     public import Coder
     public import Cursor
     import Parser
+    import IETF_RFC_1123
     import IETF_RFC_5322
     import Serializer
 
@@ -23,13 +24,13 @@
             let start = input.checkpoint
 
             guard Scan.consume(caseInsensitive: "mailto:", &input) else {
-                let bytes = Scan.run(&input) { byte in !Scan.isTerminator(byte) }
+                let bytes = IETF.RFC.`1123`.Scan.run(&input) { byte in !Scan.isTerminator(byte) }
                 input.seek(to: start)
                 guard !bytes.isEmpty else { throw .empty }
                 throw .missingScheme(Scan.text(bytes))
             }
 
-            let path = Scan.run(&input) { byte in
+            let path = IETF.RFC.`1123`.Scan.run(&input) { byte in
                 byte.bitPattern != 0x3F && !Scan.isTerminator(byte)
             }
 

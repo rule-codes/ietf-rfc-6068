@@ -8,21 +8,6 @@
     }
 
     extension Scan {
-        static func run<Input: Cursor.`Protocol`<Byte, Never>>(
-            _ input: inout Input,
-            while predicate: (Byte) -> Bool
-        ) -> [Byte] {
-            var bytes: [Byte] = []
-            while true {
-                let mark = input.checkpoint
-                guard let byte = input.next(), predicate(byte) else {
-                    input.seek(to: mark)
-                    return bytes
-                }
-                bytes.append(byte)
-            }
-        }
-
         static func consume<Input: Cursor.`Protocol`<Byte, Never>>(_ expected: Byte, _ input: inout Input) -> Bool {
             let mark = input.checkpoint
             guard let byte = input.next(), byte == expected else {

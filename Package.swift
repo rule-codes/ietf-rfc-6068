@@ -26,6 +26,11 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-1123",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["Coder"]))]
+        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(
@@ -64,6 +69,7 @@ let package = Package(
             name: "IETF RFC 6068",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123", condition: .when(traits: ["Coder"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "ASCII", package: "ascii"),
