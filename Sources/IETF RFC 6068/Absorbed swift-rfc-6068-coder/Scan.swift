@@ -40,11 +40,11 @@
             return code <= 0x20 || code == 0x7F || code == 0x23
         }
 
-        static func text(_ bytes: [Byte]) -> String {
+        static func text(_ bytes: some Swift::Collection<Byte>) -> String {
             String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
         }
 
-        static func decoded(_ bytes: [Byte]) -> String {
+        static func decoded(_ bytes: some Swift::Collection<Byte>) -> String {
             String(decoding: IETF.RFC.`3986`.percentDecode(bytes.lazy.map(\.bitPattern)), as: UTF8.self)
         }
 
@@ -54,7 +54,7 @@
             into buffer: inout Buffer,
             as element: (Byte) -> Buffer.Element
         ) {
-            for byte in IETF.RFC.`3986`.percentEncode(Array(string.utf8), allowing: allowed) {
+            IETF.RFC.`3986`.percentEncode(string.utf8, allowing: allowed) { byte in
                 buffer.append(element(Byte(bitPattern: byte)))
             }
         }
@@ -92,7 +92,9 @@
                 if index > 0 {
                     buffer.append(element(Byte(bitPattern: 0x2C)))
                 }
-                Self.encode(mailbox.address, allowing: IETF.RFC.`6068`.ByteSet.addrSpec, into: &buffer, as: element)
+                Self.encode(mailbox.localPart.description, allowing: IETF.RFC.`6068`.ByteSet.addrSpec, into: &buffer, as: element)
+                buffer.append(element(Byte(bitPattern: 0x40)))
+                Self.encode(mailbox.domain.name, allowing: IETF.RFC.`6068`.ByteSet.addrSpec, into: &buffer, as: element)
             }
 
             guard !mailto.headers.isEmpty else { return }

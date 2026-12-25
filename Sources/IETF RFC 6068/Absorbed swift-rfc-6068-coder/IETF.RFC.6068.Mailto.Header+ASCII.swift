@@ -14,7 +14,7 @@
             var input = ArraySlice(bytes)
             self = try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
             guard input.isEmpty else {
-                throw Error.trailingInput(Scan.text(Array(input)))
+                throw Error.trailingInput(Scan.text(input))
             }
         }
     }

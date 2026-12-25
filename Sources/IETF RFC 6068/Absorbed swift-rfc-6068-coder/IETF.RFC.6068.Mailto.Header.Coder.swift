@@ -34,7 +34,7 @@
                 throw .missingEquals(Scan.text(bytes))
             }
 
-            let name = Array(bytes[..<equals])
+            let name = bytes[..<equals]
             guard !name.isEmpty else {
                 input.seek(to: start)
                 throw .emptyName(Scan.text(bytes))
@@ -43,7 +43,7 @@
             do throws(Failure) {
                 return try IETF.RFC.`6068`.Mailto.Header(
                     name: Scan.decoded(name),
-                    value: Scan.decoded(Array(bytes[(equals + 1)...]))
+                    value: Scan.decoded(bytes[(equals + 1)...])
                 )
             } catch {
                 input.seek(to: start)

@@ -36,7 +36,7 @@
 
             var to: [IETF.RFC.`5322`.Mailbox] = []
             for segment in path.split(whereSeparator: { $0.bitPattern == 0x2C }) {
-                let text = Scan.decoded(Array(segment))
+                let text = Scan.decoded(segment)
                 do throws(IETF.RFC.`5322`.Mailbox.Error) {
                     to.append(try IETF.RFC.`5322`.Mailbox(text))
                 } catch {
