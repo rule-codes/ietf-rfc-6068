@@ -1,4 +1,6 @@
 #if Coder
+    import ASCII
+    import Binary
     import Byte
     import Coder
     import Cursor
@@ -167,6 +169,76 @@
                 #expect(reparsed.cc.map(\.address) == ["manager@example.com"])
                 #expect(input.isEmpty)
             }
+        }
+    }
+
+    extension `IETF.RFC.6068.Mailto Tests`.Coder {
+
+        static func refusal(_ text: String) -> (IETF.RFC.`6068`.Mailto.Error?, rest: String) {
+            var input = [Byte](utf8: text)[...]
+            do throws(IETF.RFC.`6068`.Mailto.Error) {
+                _ = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
+                return (nil, String(decoding: input.map(\.bitPattern), as: UTF8.self))
+            } catch {
+                return (error, String(decoding: input.map(\.bitPattern), as: UTF8.self))
+            }
+        }
+
+        @Test
+        func `a refusal says what is wrong and leaves the whole input unread`() {
+            for (text, error) in [
+                ("mailt", IETF.RFC.`6068`.Mailto.Error.missingScheme("mailt")),
+                ("mail to:a@example.com", .missingScheme("mail")),
+                (" mailto:a@example.com", .empty),
+                ("mailto:a@example.com,nobody", .invalidEmailAddress("nobody")),
+                ("mailto:?a=b&=c", .invalidHeader("Header field name cannot be empty: '=c'")),
+                ("mailto:?subject", .invalidHeader("Header field must contain '=': 'subject'")),
+            ] {
+                let refusal = Self.refusal(text)
+                #expect(refusal.0 == error)
+                #expect(refusal.rest == text)
+            }
+        }
+
+        @Test
+        func `the scheme reads the letters A to Z in either case and no other byte in their place`() {
+            #expect(Self.refusal("MaIlTo:a@example.com").0 == nil)
+            #expect(Self.refusal("mailto\u{1A}a@example.com").0 == .missingScheme("mailto"))
+            #expect(Self.refusal("mailtoZa@example.com").0 == .missingScheme("mailtoZa@example.com"))
+        }
+
+        @Test
+        func `empty header fields are skipped`() throws {
+            let mailto = try IETF.RFC.`6068`.Mailto(ascii: [Byte](utf8: "mailto:?&&subject=Hi&&body=Yo&"))
+            #expect(mailto.headers == [try .subject("Hi"), try .body("Yo")])
+            #expect(try IETF.RFC.`6068`.Mailto(ascii: [Byte](utf8: "mailto:?")) == IETF.RFC.`6068`.Mailto())
+        }
+
+        @Test(arguments: [" ", "\t", "\0", "\u{7F}", "#"])
+        func `a space, a control byte and a fragment end the URI, in the path and in a header`(end: String) {
+            for text in ["mailto:a@example.com", "mailto:?", "mailto:?subject=Hi"] {
+                let result = Self.refusal(text + end + "rest")
+                #expect(result.0 == nil)
+                #expect(result.rest == end + "rest")
+            }
+        }
+
+        @Test
+        func `every form of a mailto is written in ASCII, whatever its text`() throws {
+            let mailto = IETF.RFC.`6068`.Mailto(
+                to: [try IETF.RFC.`5322`.Mailbox("\"a,b\"@example.com"), try IETF.RFC.`5322`.Mailbox("c+d@example.com")],
+                headers: [try .subject("é=\u{7F}?"), try .body("~!$'()*+,;:@-._")]
+            )
+            let text = "mailto:%22a%2Cb%22@example.com,c%2Bd@example.com?subject=%C3%A9%3D%7F%3F&body=~!$'()*+,;:@-._"
+            var ascii: [ASCII.Code] = []
+            IETF.RFC.`6068`.Mailto.serialize(mailto, into: &ascii)
+            var header: [ASCII.Code] = []
+            IETF.RFC.`6068`.Mailto.Header.serialize(try .subject("é"), into: &header)
+
+            #expect(ascii.map(\.byte) == [Byte](utf8: text))
+            #expect(mailto.description == text)
+            #expect(header.map(\.byte) == [Byte](utf8: "subject=%C3%A9"))
+            #expect(try IETF.RFC.`6068`.Mailto(ascii: [Byte](utf8: text)) == mailto)
         }
     }
 #endif

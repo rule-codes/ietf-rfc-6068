@@ -101,4 +101,22 @@
             }
         }
     }
+
+    extension `IETF.RFC.6068.Mailto.Header Tests`.Coder {
+
+        @Test
+        func `only the first equals sign separates the name from the value`() throws {
+            #expect(try IETF.RFC.`6068`.Mailto.Header(ascii: [Byte](utf8: "body=a=b")) == .body("a=b"))
+            #expect(try IETF.RFC.`6068`.Mailto.Header(ascii: [Byte](utf8: "body==")) == .body("="))
+        }
+
+        @Test
+        func `a name that is only an equals sign is refused with the whole field`() {
+            var input = [Byte](utf8: "=&a=b")[...]
+            #expect(throws: IETF.RFC.`6068`.Mailto.Header.Error.emptyName("=")) {
+                try IETF.RFC.`6068`.Mailto.Header.coder.parse(&input)
+            }
+            #expect(input == [Byte](utf8: "=&a=b")[...])
+        }
+    }
 #endif

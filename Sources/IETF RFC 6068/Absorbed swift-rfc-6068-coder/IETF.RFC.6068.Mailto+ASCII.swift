@@ -26,7 +26,7 @@
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            Scan.serialize(value, into: &buffer) { ASCII.Code(unchecked: $0) }
+            Scan.serialize(value, into: &buffer) { Scan.code($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

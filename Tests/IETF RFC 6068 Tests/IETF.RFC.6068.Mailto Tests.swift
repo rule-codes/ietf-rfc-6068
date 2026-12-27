@@ -121,3 +121,56 @@ struct `IETF.RFC.6068.Mailto Tests` {
         #expect(!addrSpec.contains(UInt8(ascii: "?")))
     }
 }
+
+extension `IETF.RFC.6068.Mailto Tests` {
+
+    @Test
+    func `spaces and tabs around a mailbox in a list are not part of it`() throws {
+        let mailto = IETF.RFC.`6068`.Mailto(headers: [try .cc("\t a@example.com \t,\tb@example.com\t")])
+
+        #expect(mailto.cc.map(\.address) == ["a@example.com", "b@example.com"])
+    }
+
+    @Test
+    func `the first header of a name gives its text, and every one of them its mailboxes`() throws {
+        let mailto = IETF.RFC.`6068`.Mailto(
+            headers: [
+                try .body("One"), try .subject("First"), try .subject("Second"), try .body("Two"),
+                try IETF.RFC.`6068`.Mailto.Header(name: "CC", value: "a@example.com"), try .cc("b@example.com"),
+            ]
+        )
+
+        #expect(mailto.subject == "First")
+        #expect(mailto.body == "One")
+        #expect(mailto.cc.map(\.address) == ["a@example.com", "b@example.com"])
+        #expect(mailto.bcc.isEmpty)
+    }
+
+    @Test
+    func `mailtos are equal when their recipients and their headers are`() throws {
+        let a = [try IETF.RFC.`5322`.Mailbox("a@example.com")]
+        let b = [try IETF.RFC.`5322`.Mailbox("b@example.com")]
+        let subject = [try IETF.RFC.`6068`.Mailto.Header.subject("Hi")]
+        let mailtos = [
+            IETF.RFC.`6068`.Mailto(to: a, headers: subject), IETF.RFC.`6068`.Mailto(to: b, headers: subject),
+            IETF.RFC.`6068`.Mailto(to: a),
+        ]
+
+        #expect(mailtos[0] == IETF.RFC.`6068`.Mailto(to: a, headers: subject))
+        #expect(mailtos[0] != mailtos[1])
+        #expect(mailtos[0] != mailtos[2])
+        #expect(Set(mailtos).count == 3)
+    }
+
+    @Test
+    func `an error of a mailto says what is wrong with it`() {
+        typealias Error = IETF.RFC.`6068`.Mailto.Error
+
+        #expect(Error.empty.description == "mailto URI cannot be empty")
+        #expect(Error.missingScheme("a").description == "mailto URI must start with 'mailto:': 'a'")
+        #expect(Error.invalidEmailAddress("a").description == "Invalid email address in mailto URI: 'a'")
+        #expect(Error.invalidHeader("a").description == "Invalid header in mailto URI: 'a'")
+        #expect(Error.invalidPercentEncoding("%").description == "Invalid percent encoding in mailto URI: '%'")
+        #expect(Error.trailingInput(" a").description == "Unexpected input after the mailto URI: ' a'")
+    }
+}

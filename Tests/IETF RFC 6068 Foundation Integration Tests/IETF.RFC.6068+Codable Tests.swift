@@ -35,3 +35,26 @@ struct `IETF.RFC.6068+Codable Tests` {
         #expect(decoded == IETF.RFC.`6068`.Mailto())
     }
 }
+
+extension `IETF.RFC.6068+Codable Tests` {
+
+    @Test
+    func `the coded form has the keys to, headers, name and value`() throws {
+        let decoded = try JSONDecoder().decode(
+            IETF.RFC.`6068`.Mailto.self,
+            from: Data(#"{"headers": [{"name": "subject", "value": "Hello"}]}"#.utf8)
+        )
+        #expect(decoded == IETF.RFC.`6068`.Mailto(headers: [try .subject("Hello")]))
+
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(decoded)) as? [String: Any]
+        #expect((encoded?["to"] as? [Any])?.isEmpty == true)
+        #expect(encoded?["headers"] as? [[String: String]] == [["name": "subject", "value": "Hello"]])
+    }
+
+    @Test
+    func `a coded header without a name is refused`() {
+        #expect(throws: IETF.RFC.`6068`.Mailto.Header.Error.emptyName("Hello")) {
+            try JSONDecoder().decode(IETF.RFC.`6068`.Mailto.Header.self, from: Data(#"{"name": "", "value": "Hello"}"#.utf8))
+        }
+    }
+}

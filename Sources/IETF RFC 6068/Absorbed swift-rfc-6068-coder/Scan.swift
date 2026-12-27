@@ -1,4 +1,5 @@
 #if Coder
+    import ASCII
     import Byte
     import Cursor
     import IETF_RFC_3986
@@ -32,7 +33,11 @@
         }
 
         static func lowercased(_ byte: Byte) -> Byte {
-            (0x41...0x5A).contains(byte.bitPattern) ? Byte(bitPattern: byte.bitPattern + 0x20) : byte
+            Byte(bitPattern: IETF.RFC.`6068`.Mailto.Header.lowered(byte.bitPattern))
+        }
+
+        static func code(_ byte: Byte) -> ASCII.Code {
+            ASCII.Code(unchecked: Byte(bitPattern: byte.bitPattern & 0x7F))
         }
 
         static func isTerminator(_ byte: Byte) -> Bool {

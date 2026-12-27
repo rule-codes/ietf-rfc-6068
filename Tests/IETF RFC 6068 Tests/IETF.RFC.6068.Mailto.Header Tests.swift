@@ -61,3 +61,30 @@ extension `IETF.RFC.6068.Mailto.Header Tests` {
         #expect(mailtos.count == 1)
     }
 }
+
+extension `IETF.RFC.6068.Mailto.Header Tests` {
+
+    @Test
+    func `only the letters A to Z of a name have a second case`() throws {
+        func header(_ name: String) throws(IETF.RFC.`6068`.Mailto.Header.Error) -> IETF.RFC.`6068`.Mailto.Header {
+            try IETF.RFC.`6068`.Mailto.Header(name: name, value: "x")
+        }
+
+        #expect(try header("AZ") == header("az"))
+        #expect(try header("@") != header("`"))
+        #expect(try header("[") != header("{"))
+        #expect(try header("cc") != header("bcc"))
+        #expect(try Set([header("AZ"), header("az"), header("@"), header("`"), header("["), header("{")]).count == 5)
+    }
+
+    @Test
+    func `an error of a header says what is wrong with it`() {
+        typealias Error = IETF.RFC.`6068`.Mailto.Header.Error
+
+        #expect(Error.empty.description == "Header field cannot be empty")
+        #expect(Error.missingEquals("a").description == "Header field must contain '=': 'a'")
+        #expect(Error.emptyName("=a").description == "Header field name cannot be empty: '=a'")
+        #expect(Error.invalidPercentEncoding("%").description == "Invalid percent encoding in header: '%'")
+        #expect(Error.trailingInput("&a").description == "Unexpected input after the header field: '&a'")
+    }
+}

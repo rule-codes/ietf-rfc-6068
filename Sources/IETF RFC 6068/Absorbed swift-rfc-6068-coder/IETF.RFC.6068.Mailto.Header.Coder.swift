@@ -29,25 +29,21 @@
                 throw .empty
             }
 
-            guard let equals = bytes.firstIndex(where: { $0.bitPattern == 0x3D }) else {
+            let name = bytes.prefix { $0.bitPattern != 0x3D }
+            let value = bytes.dropFirst(name.count)
+            guard !value.isEmpty else {
                 input.seek(to: start)
                 throw .missingEquals(Scan.text(bytes))
-            }
-
-            let name = bytes[..<equals]
-            guard !name.isEmpty else {
-                input.seek(to: start)
-                throw .emptyName(Scan.text(bytes))
             }
 
             do throws(Failure) {
                 return try IETF.RFC.`6068`.Mailto.Header(
                     name: Scan.decoded(name),
-                    value: Scan.decoded(bytes[(equals + 1)...])
+                    value: Scan.decoded(value.dropFirst())
                 )
             } catch {
                 input.seek(to: start)
-                throw error
+                throw .emptyName(Scan.text(bytes))
             }
         }
 
