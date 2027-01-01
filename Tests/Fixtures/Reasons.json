@@ -1,19 +1,5 @@
 [
   {
-    "place": "Sources/IETF RFC 6068 Foundation Integration/IETF.RFC.6068.Mailto+Codable.swift init unseen",
-    "digest": "4a12f3e1c8d6a308-50f98e66e07f656f",
-    "claim": "safe",
-    "reason": "decodeIfPresent takes every key and answers with nil or an error for what is absent or wrong. The key is a case of the private enum CodingKeys, and init(from:) hands an error on with try.",
-    "writer": 10128
-  },
-  {
-    "place": "Sources/IETF RFC 6068 Foundation Integration/IETF.RFC.6068.Mailto+Codable.swift init unseen",
-    "digest": "b1fd445b0fd07dda-50f98e66e07f656f",
-    "claim": "safe",
-    "reason": "decodeIfPresent takes every key and answers with nil or an error for what is absent or wrong. The key is a case of the private enum CodingKeys, and init(from:) hands an error on with try.",
-    "writer": 10128
-  },
-  {
     "place": "Sources/IETF RFC 6068/Absorbed swift-rfc-6068-coder/Scan.swift code call",
     "digest": "8fc6b5b7fbdfaeb1-0a510a6f2dd924a1",
     "claim": "safe",
