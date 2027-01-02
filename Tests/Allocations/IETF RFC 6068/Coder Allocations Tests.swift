@@ -9,7 +9,7 @@
         @Test
         func `Mailto.Coder reads and writes one recipient and one header`() throws {
             let coder = IETF.RFC.`6068`.Mailto.coder
-            let bytes = "mailto:jane@example.com?subject=Hello".utf8.map { Byte(bitPattern: $0) }
+            let bytes = [Byte](utf8: "mailto:jane@example.com?subject=Hello")
             let mailto = IETF.RFC.`6068`.Mailto(
                 to: [try IETF.RFC.`5322`.Mailbox("jane@example.com")],
                 headers: [try .subject("Hello")]
@@ -37,7 +37,7 @@
         @Test
         func `Mailto.Header.Coder reads and writes a name and a value`() throws {
             let coder = IETF.RFC.`6068`.Mailto.Header.coder
-            let bytes = "subject=Hello".utf8.map { Byte(bitPattern: $0) }
+            let bytes = [Byte](utf8: "subject=Hello")
             let header = try IETF.RFC.`6068`.Mailto.Header.subject("Hello")
             Self.record("IETF.RFC.`6068`.Mailto.Header.Coder.init()", expected: 0) {
                 Benchmark.consume(IETF.RFC.`6068`.Mailto.Header.Coder<ArraySlice<Byte>, [Byte]>())

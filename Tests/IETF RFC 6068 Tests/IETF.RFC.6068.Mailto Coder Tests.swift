@@ -178,9 +178,9 @@
             var input = [Byte](utf8: text)[...]
             do throws(IETF.RFC.`6068`.Mailto.Error) {
                 _ = try IETF.RFC.`6068`.Mailto.coder.parse(&input)
-                return (nil, String(decoding: input.map(\.bitPattern), as: UTF8.self))
+                return (nil, String(decoding: input, as: UTF8.self))
             } catch {
-                return (error, String(decoding: input.map(\.bitPattern), as: UTF8.self))
+                return (error, String(decoding: input, as: UTF8.self))
             }
         }
 
