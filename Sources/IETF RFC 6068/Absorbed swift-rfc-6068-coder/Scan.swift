@@ -46,11 +46,11 @@
         }
 
         static func text(_ bytes: some Swift::Collection<Byte>) -> String {
-            String(decoding: bytes.lazy.map(\.bitPattern), as: UTF8.self)
+            String(decoding: bytes, as: UTF8.self)
         }
 
         static func decoded(_ bytes: some Swift::Collection<Byte>) -> String {
-            String(decoding: IETF.RFC.`3986`.percentDecode(bytes.lazy.map(\.bitPattern)), as: UTF8.self)
+            String(decoding: IETF.RFC.`3986`.percentDecode(bytes.lazy.map { $0.bitPattern }), as: UTF8.self)
         }
 
         static func encode<Buffer: RangeReplaceableCollection>(
